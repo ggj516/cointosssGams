@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Prime Coin Toss - Clone</title>
+<style>
+  /* Basic reset */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: radial-gradient(circle at 20% 10%, #0f2340 0%, transparent 18%),
+                radial-gradient(circle at 85% 90%, #2b1b3a 0%, transparent 20%),
+                linear-gradient(180deg,#051026 0%, #0b1630 60%, #111026 100%);
+    color:#e6eef8;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:30px;
+  }
+
+  /* Card */
+  .card{
+    width:360px;
+    max-width:94%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    border-radius:18px;
+    padding:18px;
+    box-shadow: 0 10px 30px rgba(3,10,20,0.6);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.03);
+  }
+
+  .header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:14px;
+  }
+  .logo{
+    width:44px;height:44px;border-radius:10px;
+    background: linear-gradient(135deg,#ffd572,#f0c419);
+    display:flex;align-items:center;justify-content:center;
+    color:#0b1a2a;font-weight:700;font-size:18px;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.4) inset;
+  }
+  .title{
+    font-size:18px;font-weight:700;
+  }
+  .subtitle{font-size:12px;color:rgba(230,238,248,0.7)}
+
+  .balance{
+    margin:10px 0 18px 0;
+    background: rgba(255,255,255,0.02);
+    padding:12px;border-radius:12px;
+    color:#ffd966;
+    font-weight:700;
+    font-size:20px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  }
+
+  /* Coin */
+  .coin-wrap{display:flex;align-items:center;justify-content:center;margin:6px 0 14px 0}
+  .coin{
+    width:170px;height:170px;border-radius:50%;
+    background: radial-gradient(circle at 30% 25%, #fff2b8 0%, #ffd24a 30%, #d99b2a 80%);
+    box-shadow: 0 12px 30px rgba(3,10,20,0.6), inset 0 -12px 24px rgba(0,0,0,0.2);
+    display:flex;align-items:center;justify-content:center;
+    transition: transform 1s cubic-bezier(.18,.75,.35,1);
+    position:relative;
+  }
+  .coin.spin{ transform: rotateY(1080deg) translateY(-6px); }
+
+  /* Buttons */
+  .choices{
+    display:flex;gap:14px;justify-content:center;margin-top:14px;
+  }
+  .btn{
+    background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.9));
+    color:#0b1a2a;padding:10px 18px;border-radius:28px;
+    min-width:110px;text-align:center;font-weight:700;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.25);
+    cursor:pointer;border:none;
+  }
+  .btn:active{transform:translateY(2px)}
+  .btn.secondary{
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+    color:#eaf6ff;border:1px solid rgba(255,255,255,0.06);
+  }
+
+  /* Modal backdrop */
+  .overlay{
+    position:fixed;inset:0;background:rgba(1,6,12,0.6);display:none;
+    align-items:center;justify-content:center;z-index:40;padding:20px;
+  }
+  .overlay.show{display:flex}
+
+  /* Modal card */
+  .modal{
+    width:100%;max-width:420px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:14px;padding:18px;border:1px solid rgba(255,255,255,0.03);
+    box-shadow: 0 20px 50px rgba(2,8,20,0.6);
+    color:#eaf6ff;
+  }
+  .modal h2{font-size:20px;margin-bottom:6px}
+  .win-amount{font-size:34px;color:#39e07a;font-weight:800;margin:12px 0;text-align:center}
+  .withdraw-btn{display:block;margin:10px auto 0;padding:10px 18px;border-radius:24px;border:none;font-weight:800;cursor:pointer}
+  .withdraw-btn.primary{
+    background: linear-gradient(90deg,#ff6fa3,#c94dd6);color:white;
+    box-shadow: 0 10px 26px rgba(201,77,214,0.16);
+  }
+  .close-small{margin-top:10px;text-align:center;color:rgba(230,238,248,0.7);font-size:13px}
+
+  /* Join channels modal content */
+  .join-list{max-height:320px;overflow:auto;padding:8px 4px;margin-top:6px}
+  .join-item{
+    display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));margin-bottom:10px;
+    border:1px solid rgba(255,255,255,0.02);
+  }
+  .join-item .left{display:flex;gap:10px;align-items:center}
+  .bubble{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .bubble.num{background:linear-gradient(90deg,#6dd3ff,#7a8bff);color:#041226}
+  .join-item .name{font-weight:700}
+  .join-item .btn-join{padding:8px 12px;border-radius:18px;border:none;cursor:pointer}
+  .btn-join.outline{background:transparent;border:1px solid rgba(255,255,255,0.06);color:inherit}
+  .btn-join.done{background:#1d9bff;color:white;border:none}
+
+  .progress{
+    height:8px;background:rgba(255,255,255,0.03);border-radius:20px;margin:8px 0;
+    overflow:hidden;border:1px solid rgba(255,255,255,0.02)
+  }
+  .progress > i{display:block;height:100%;background:linear-gradient(90deg,#ff6fa3,#c94dd6);width:0%}
+
+  .continue{
+    display:block;margin:12px auto 6px;padding:10px 20px;border-radius:26px;border:none;font-weight:800;cursor:pointer;
+    background:linear-gradient(90deg,#ff6fa3,#c94dd6);color:white;opacity:0.7;
+  }
+  .continue.enabled{opacity:1;pointer-events:auto}
+
+  /* small note */
+  .note{font-size:13px;color:rgba(230,238,248,0.6);text-align:center;margin-top:8px}
+  @media (max-width:420px){ .coin{width:150px;height:150px} }
+</style>
+</head>
+<body>
+
+  <div class="card" role="main" aria-label="Prime Coin Toss">
+    <div class="header">
+      <div class="logo">C</div>
+      <div>
+        <div class="title">Prime Coin Toss</div>
+        <div class="subtitle">Premium Rewards</div>
+      </div>
+    </div>
+
+    <div class="balance">Current Balance <span id="balance" style="float:right">₹100</span></div>
+
+    <div class="coin-wrap">
+      <div id="coin" class="coin" title="Coin"></div>
+    </div>
+
+    <div class="choices">
+      <button id="headsBtn" class="btn">Heads</button>
+      <button id="tailsBtn" class="btn">Tails</button>
+    </div>
+  </div>
+
+  <!-- Win Modal -->
+  <div id="winOverlay" class="overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-labelledby="winTitle" aria-modal="true">
+      <h2 id="winTitle">Congratulations!</h2>
+      <div style="text-align:center;color:rgba(230,238,248,0.85);">You won:</div>
+      <div class="win-amount" id="winAmount">₹500</div>
+      <button id="withdrawBtn" class="withdraw-btn primary">Withdraw</button>
+      <div class="close-small"><button id="closeWin" class="btn secondary" style="padding:8px 12px;border-radius:12px">Close</button></div>
+    </div>
+  </div>
+
+  <!-- Join channels modal -->
+  <div id="joinOverlay" class="overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-labelledby="joinTitle" aria-modal="true">
+      <h2 id="joinTitle">Join Telegram Channels</h2>
+      <div class="progress" aria-hidden="true"><i id="progressFill" style="width:0%"></i></div>
+      <div id="joinCount" style="text-align:center;color:rgba(230,238,248,0.8);font-weight:700;margin-bottom:8px">0/10 channels joined</div>
+
+      <div class="join-list" id="joinList">
+        <!-- JS will populate 10 items -->
+      </div>
+
+      <button id="continueBtn" class="continue" disabled>→ Continue</button>
+      <div class="note">Complete joining the channels to enable withdrawal.</div>
+      <div style="text-align:center;margin-top:8px"><button id="closeJoin" class="btn secondary" style="padding:6px 10px;border-radius:12px">Close</button></div>
+    </div>
+  </div>
+
+<script>
+  // Initial state
+  let balance = 100;
+  const winAmount = 500;
+  const requiredJoins = 10;
+  let joined = 0;
+
+  const balanceEl = document.getElementById('balance');
+  const coinEl = document.getElementById('coin');
+  const headsBtn = document.getElementById('headsBtn');
+  const tailsBtn = document.getElementById('tailsBtn');
+
+  const winOverlay = document.getElementById('winOverlay');
+  const winAmountEl = document.getElementById('winAmount');
+  const withdrawBtn = document.getElementById('withdrawBtn');
+  const closeWin = document.getElementById('closeWin');
+
+  const joinOverlay = document.getElementById('joinOverlay');
+  const joinList = document.getElementById('joinList');
+  const joinCountEl = document.getElementById('joinCount');
+  const progressFill = document.getElementById('progressFill');
+  const continueBtn = document.getElementById('continueBtn');
+  const closeJoin = document.getElementById('closeJoin');
+
+  // Update balance display
+  function updateBalance() {
+    balanceEl.textContent = '₹' + balance;
+  }
+
+  // Create 10 channel items (placeholder links - change to your real channels)
+  const channelLinks = [
+    'https://t.me/your_channel1','https://t.me/your_channel2','https://t.me/your_channel3',
+    'https://t.me/your_channel4','https://t.me/your_channel5','https://t.me/your_channel6',
+    'https://t.me/your_channel7','https://t.me/your_channel8','https://t.me/your_channel9',
+    'https://t.me/your_channel10'
+  ];
+
+  function renderJoinItems(){
+    joinList.innerHTML = '';
+    for(let i=0;i<requiredJoins;i++){
+      const idx = i+1;
+      const item = document.createElement('div');
+      item.className = 'join-item';
+      item.innerHTML = `
+        <div class="left">
+          <div class="bubble num">${idx}</div>
+          <div>
+            <div class="name">❤JOIN❤</div>
+            <div style="font-size:12px;color:rgba(230,238,248,0.6)">Telegram Channel</div>
+          </div>
+        </div>
+        <div>
+          <button class="btn-join outline" data-index="${i}">Join</button>
+        </div>
+      `;
+      joinList.appendChild(item);
+    }
+  }
+
+  // Handle join clicks (simulate join by clicking the button)
+  function onJoinClick(e){
+    if(!e.target.classList.contains('btn-join')) return;
+    const btn = e.target;
+    const idx = parseInt(btn.dataset.index,10);
+    if(btn.classList.contains('done')) return;
+
+    // open channel link in new tab so user can actually check (placeholder)
+    const link = channelLinks[idx] || 'https://t.me';
+    window.open(link, '_blank');
+
+    // simulate that user will join: mark as done
+    btn.classList.remove('outline');
+    btn.classList.add('done');
+    btn.textContent = 'Joined';
+    joined++;
+    updateJoinProgress();
+  }
+
+  function updateJoinProgress(){
+    joinCountEl.textContent = joined + '/' + requiredJoins + ' channels joined';
+    const pct = Math.min(100, (joined / requiredJoins) * 100);
+    progressFill.style.width = pct + '%';
+    if(joined >= requiredJoins){
+      continueBtn.classList.add('enabled');
+      continueBtn.disabled = false;
+    }
+  }
+
+  // Coin toss action - always win as requested
+  function tossCoin(choice){
+    // animate coin
+    coinEl.classList.remove('spin');
+    // force reflow to restart animation
+    void coinEl.offsetWidth;
+    coinEl.classList.add('spin');
+
+    // After animation show win modal
+    setTimeout(()=> {
+      // Add win amount to balance visually (we'll show modal first)
+      winAmountEl.textContent = '₹' + winAmount;
+      winOverlay.classList.add('show');
+      winOverlay.setAttribute('aria-hidden','false');
+
+      // For UX: update balance now or after claiming? We'll show as balance increased when user closes modal
+      // To keep simple, immediately add to balance (so user sees updated number)
+      balance += winAmount;
+      updateBalance();
+    }, 900);
+  }
+
+  // Event listeners
+  headsBtn.addEventListener('click', ()=> tossCoin('heads'));
+  tailsBtn.addEventListener('click', ()=> tossCoin('tails'));
+
+  closeWin.addEventListener('click', ()=> {
+    winOverlay.classList.remove('show');
+    winOverlay.setAttribute('aria-hidden','true');
+  });
+
+  withdrawBtn.addEventListener('click', ()=> {
+    // open join channels modal
+    winOverlay.classList.remove('show');
+    winOverlay.setAttribute('aria-hidden','true');
+    joinOverlay.classList.add('show');
+    joinOverlay.setAttribute('aria-hidden','false');
+  });
+
+  closeJoin.addEventListener('click', ()=> {
+    joinOverlay.classList.remove('show');
+    joinOverlay.setAttribute('aria-hidden','true');
+  });
+
+  // populate join items and delegate click
+  renderJoinItems();
+  joinList.addEventListener('click', onJoinClick);
+
+  // Continue -> finalize withdrawal
+  continueBtn.addEventListener('click', ()=> {
+    if(joined < requiredJoins) return;
+    // simulate withdrawal: deduct win amount if balance allows
+    if(balance >= winAmount){
+      balance -= winAmount;
+      updateBalance();
+      alert('Withdrawal successful. ₹' + winAmount + ' will be processed.');
+    } else {
+      alert('Insufficient balance for withdrawal.');
+    }
+    // reset join modal state
+    joined = 0;
+    renderJoinItems();
+    progressFill.style.width = '0%';
+    joinCountEl.textContent = '0/10 channels joined';
+    continueBtn.classList.remove('enabled');
+    continueBtn.disabled = true;
+    joinOverlay.classList.remove('show');
+    joinOverlay.setAttribute('aria-hidden','true');
+  });
+
+  // Accessibility: close overlays on Escape
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape'){
+      if(winOverlay.classList.contains('show')){ winOverlay.classList.remove('show'); winOverlay.setAttribute('aria-hidden','true'); }
+      if(joinOverlay.classList.contains('show')){ joinOverlay.classList.remove('show'); joinOverlay.setAttribute('aria-hidden','true'); }
+    }
+  });
+
+  // Initial render
+  updateBalance();
+
+  /* Notes for you:
+     - Replace channelLinks[] values with your actual Telegram channel links.
+     - This code simulates "join" when the user clicks Join: it opens the link in a new tab and marks it as Joined.
+     - All logic is client-side. If you want server-side balance/real payments, we can integrate APIs later.
+  */
+</script>
+</body>
+  </html>
